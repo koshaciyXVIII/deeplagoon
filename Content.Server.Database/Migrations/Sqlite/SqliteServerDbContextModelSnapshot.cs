@@ -1142,6 +1142,11 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("blood_color");
 
+                    b.Property<string>("NameColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("name_color");
+
                     b.Property<string>("SpeechBarkSettingsJson")
                         .IsRequired()
                         .HasColumnType("TEXT")

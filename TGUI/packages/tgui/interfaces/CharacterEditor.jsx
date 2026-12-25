@@ -404,6 +404,13 @@ export const CharacterEditor = () => {
       <label className="CharacterEditor__legShape"><input type="checkbox" checked={!!data.customBloodColor}
         onChange={event => change('blood-color-enabled')(event.target.checked)} /> Свой цвет крови</label>
       {data.customBloodColor && <ColorEditor label="Цвет крови" value={data.bloodColor} onChange={change('blood-color')} />}
+      <label className="CharacterEditor__legShape"><input type="checkbox" checked={!!data.customNameColor}
+        disabled={!data.canCustomizeNameColor}
+        onChange={event => change('name-color-enabled')(event.target.checked)} /> {data.nameColorCustomLabel || 'Свой цвет имени'}</label>
+      {!data.canCustomizeNameColor && <small className="CharacterEditor__warning">{data.nameColorRequirement}</small>}
+      {data.customNameColor && <ColorEditor label={data.nameColorLabel || 'Цвет имени'} value={data.nameColor || '#FFD700'}
+        disabled={!data.canCustomizeNameColor} lockReason={data.nameColorRequirement}
+        onChange={change('name-color')} />}
     </>}
     {data.mode === 'jobs' && <DraftInput label="Поиск" value={search} onCommit={setSearch} />}
     {data.mode === 'jobs' && <>

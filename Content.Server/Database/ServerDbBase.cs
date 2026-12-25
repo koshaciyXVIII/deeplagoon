@@ -314,6 +314,7 @@ namespace Content.Server.Database
                 .WithOocNotes(profile.OocNotes)
                 .WithCustomSpeciesName(profile.CustomSpeciesName)
                 .WithBloodColor(profile.BloodColor)
+                .WithNameColor(profile.NameColor)
                 .WithSpeechBarks(ReadSpeechBarks(profile.SpeechBarkSettingsJson))
                 .WithArousalPreferences(JsonSerializer.Deserialize<BlueMoonPreferences>(profile.ArousalPreferencesJson) ?? new())
                 .WithInteractionPanelConsent(InteractionPanelCategory.Erotic, (InteractionPanelConsent)profile.ERPConsent)
@@ -379,6 +380,7 @@ namespace Content.Server.Database
             profile.OocNotes = humanoid.OocNotes;
             profile.HeadshotId = humanoid.HeadshotId;
             profile.BloodColor = humanoid.BloodColor;
+            profile.NameColor = humanoid.NameColor;
             profile.Species = humanoid.Species;
             profile.CustomSpeciesName = humanoid.CustomSpeciesName;
             profile.SpeechBarkSettingsJson = JsonSerializer.Serialize(humanoid.SpeechBarks.Sanitize());

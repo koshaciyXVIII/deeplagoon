@@ -1194,6 +1194,11 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("text")
                         .HasColumnName("blood_color");
 
+                    b.Property<string>("NameColor")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name_color");
+
                     b.Property<string>("SpeechBarkSettingsJson")
                         .IsRequired()
                         .HasColumnType("text")

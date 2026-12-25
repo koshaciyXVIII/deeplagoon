@@ -29,6 +29,7 @@ public abstract partial class SharedDiscordBoostSystem : EntitySystem
         Content.Shared.Database.LagoonEconomyRules.ProductTier(GetBoostyTier(session), HasSpark(session), HasActiveBoost(session)));
     public bool HasOocColorAccess(ICommonSession? session) => GetProductTier(session) > 0;
     public bool CanCustomizeSpeechBubble(ICommonSession? session) => GetProductTier(session) >= 2;
+    public bool CanCustomizeNameColor(ICommonSession? session) => GetProductTier(session) >= 3;
 
     // An active Discord boost grants the Impulse feature level; higher levels take precedence.
     public static int LoadoutPointBonus(bool discordBooster, int boostyTier)

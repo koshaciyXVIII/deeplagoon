@@ -21,6 +21,7 @@ using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Damage.ForceSay;
 using Content.Shared.Decals;
+using Content.Shared.Humanoid;
 using Content.Shared.Input;
 using Content.Shared.Radio;
 using Content.Shared.Roles.RoleCodeword;
@@ -886,9 +887,15 @@ public sealed partial class ChatUIController : UIController
         // color the name unless it's something like "the old man"
         if ((msg.Channel == ChatChannel.Local || msg.Channel == ChatChannel.Whisper) && _chatNameColorsEnabled)
         {
-            var grammar = _ent.GetComponentOrNull<GrammarComponent>(_ent.GetEntity(msg.SenderEntity));
+            var sender = _ent.GetEntity(msg.SenderEntity);
+            var grammar = _ent.GetComponentOrNull<GrammarComponent>(sender);
             if (grammar != null && grammar.ProperNoun == true)
-                msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", GetNameColor(SharedChatSystem.GetStringInsideTag(msg, "Name")));
+            {
+                var nameColor = _ent.GetComponentOrNull<HumanoidAppearanceComponent>(sender)?.NameColor;
+                if (string.IsNullOrEmpty(nameColor) || nameColor.Length != 7 || !Color.TryFromHex(nameColor, out _))
+                    nameColor = GetNameColor(SharedChatSystem.GetStringInsideTag(msg, "Name"));
+                msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", nameColor);
+            }
         }
 
         // Color any codewords for minds that have roles that use them

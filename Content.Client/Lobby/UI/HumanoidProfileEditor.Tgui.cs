@@ -44,6 +44,7 @@ public sealed partial class HumanoidProfileEditor
     }
     private int _publishedSupporterBonus = -1;
     private bool _publishedSpeechBubbleAccess;
+    private bool _publishedNameColorAccess;
     private float _tguiRefresh;
     private bool _tguiPublishPending;
     private static TguiSpriteImages _tguiImages => TguiSpriteImages.Shared;
@@ -262,11 +263,12 @@ public sealed partial class HumanoidProfileEditor
         if (_tguiRefresh > 0) return;
         _tguiRefresh = 0.2f;
         var bubbleAccess = CanCustomizeSpeechBubble();
+        var nameColorAccess = CanCustomizeNameColor();
         if (_speechBubbleRow is { } row && row.Visible != bubbleAccess)
             UpdateSpeechBarkControls();
         if (_profileWeb == null || !_profileWeb.VisibleInTree) return;
         var bonus = _entManager.System<Content.Shared._DeepLagoon.DiscordLink.SharedDiscordBoostSystem>().GetLoadoutPointBonus(_playerManager.LocalSession);
-        if (!ReferenceEquals(Profile, _publishedTguiProfile) || IsDirty != _publishedTguiDirty || ShowClothes.Pressed != _publishedTguiClothes || bonus != _publishedSupporterBonus || bubbleAccess != _publishedSpeechBubbleAccess || _requirements.TattoosBanned != _publishedTattoosBanned)
+        if (!ReferenceEquals(Profile, _publishedTguiProfile) || IsDirty != _publishedTguiDirty || ShowClothes.Pressed != _publishedTguiClothes || bonus != _publishedSupporterBonus || bubbleAccess != _publishedSpeechBubbleAccess || nameColorAccess != _publishedNameColorAccess || _requirements.TattoosBanned != _publishedTattoosBanned)
             PublishTguiProfile();
     }
 
@@ -285,6 +287,7 @@ public sealed partial class HumanoidProfileEditor
         _publishedTguiClothes = ShowClothes.Pressed;
         _publishedSupporterBonus = _entManager.System<Content.Shared._DeepLagoon.DiscordLink.SharedDiscordBoostSystem>().GetLoadoutPointBonus(_playerManager.LocalSession);
         _publishedSpeechBubbleAccess = CanCustomizeSpeechBubble();
+        _publishedNameColorAccess = CanCustomizeNameColor();
         if (_tguiMode != "native")
         {
             var catalogKey = $"{_tguiMode}|{Profile?.Species.Id}|{Profile?.Sex}|{Profile?.UnrestrictedMarkings}|{TabContainer.ChildCount}|{_publishedSupporterBonus}|{IoCManager.Resolve<ILocalizationManager>().DefaultCulture?.Name}";
@@ -365,6 +368,11 @@ public sealed partial class HumanoidProfileEditor
             .String("hairColor", p.Appearance.HairColor.ToHexNoAlpha()).String("beardColor", p.Appearance.FacialHairColor.ToHexNoAlpha())
             .String("eyeColor", p.Appearance.EyeColor.ToHexNoAlpha()).String("skinColor", p.Appearance.SkinColor.ToHexNoAlpha())
             .String("bloodColor", p.BloodColor.Length == 0 ? "#800000" : p.BloodColor).Bool("customBloodColor", p.BloodColor.Length > 0)
+            .String("nameColor", p.NameColor.Length == 0 ? DefaultNameColor : p.NameColor).Bool("customNameColor", p.NameColor.Length > 0)
+            .Bool("canCustomizeNameColor", CanCustomizeNameColor())
+            .String("nameColorLabel", Loc.GetString("humanoid-profile-editor-name-color"))
+            .String("nameColorCustomLabel", Loc.GetString("humanoid-profile-editor-custom-name-color"))
+            .String("nameColorRequirement", Loc.GetString("humanoid-profile-editor-name-color-requirement"))
             .Bool("hairLocked", _markingManager.MustMatchSkin(p.Species, HumanoidVisualLayers.Hair, out _, _prototypeManager))
             .Bool("beardLocked", _markingManager.MustMatchSkin(p.Species, HumanoidVisualLayers.FacialHair, out _, _prototypeManager))
             .Number("skinTone", Skin.Value).Bool("humanSkin", species.SkinColoration == HumanoidSkinColor.HumanToned)
@@ -647,6 +655,14 @@ public sealed partial class HumanoidProfileEditor
                 Profile = Profile.WithBloodColor(value);
                 UpdateBloodColorControls();
                 ReloadProfilePreview();
+                break;
+            case "name-color-enabled":
+                if (!bool.TryParse(value, out var customNameColor) || !SetNameColorOverride(customNameColor)) return false;
+                break;
+            case "name-color":
+                if (!CanCustomizeNameColor() || value.Length != 7 || value[0] != '#' || !Color.TryFromHex(value, out _)) return false;
+                Profile = Profile.WithNameColor(value);
+                SetDirty();
                 break;
             case "body-feature": return HandleBodyCustomizationAction(args);
             case "speech-bubble-select":

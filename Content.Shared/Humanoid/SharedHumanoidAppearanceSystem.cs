@@ -420,6 +420,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         humanoid.EyeColor = profile.Appearance.EyeColor;
         humanoid.Tattoos = Content.Shared._DeepLagoon.Tattoos.Tattoo.Sanitize(profile.Appearance.Tattoos);
         humanoid.BodyFeatures = Content.Shared._DeepLagoon.BodyCustomization.BodyCustomizationCatalog.Sanitize(profile.Appearance.BodyFeatures);
+        humanoid.RequestedNameColor = profile.NameColor;
         humanoid.PlantigradeLegs = profile.Appearance.PlantigradeLegs && _proto.Index(profile.Species).PlantigradeSprites != null;
         EntityManager.System<SharedTypingIndicatorSystem>().ApplyCharacterIndicator(uid, profile.SpeechBarks.TypingIndicator);
         if (TryComp<SpeechComponent>(uid, out var speech))

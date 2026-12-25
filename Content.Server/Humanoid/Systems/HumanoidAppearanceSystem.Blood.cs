@@ -1,3 +1,4 @@
+using Content.Server._DeepLagoon.BodyCustomization;
 using Content.Server.Body.Systems;
 using Content.Shared.Humanoid;
 using Content.Shared.Preferences;
@@ -11,7 +12,11 @@ public sealed partial class HumanoidAppearanceSystem
     public override void LoadProfile(EntityUid uid, HumanoidCharacterProfile? profile, HumanoidAppearanceComponent? humanoid = null)
     {
         base.LoadProfile(uid, profile, humanoid);
-        if (profile != null)
-            _bloodstream.SetBloodColor(uid, Color.TryFromHex(profile.BloodColor, out var color) ? color : null);
+        if (profile == null)
+            return;
+
+        _bloodstream.SetBloodColor(uid, Color.TryFromHex(profile.BloodColor, out var color) ? color : null);
+        if (TryComp<HumanoidAppearanceComponent>(uid, out var appearance))
+            EntityManager.System<NameColorAccessSystem>().Refresh(uid, appearance);
     }
 }

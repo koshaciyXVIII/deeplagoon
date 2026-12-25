@@ -126,6 +126,12 @@ namespace Content.Server.Preferences.Managers
                         ? old.SpeechBarks.BubbleStyle : Content.Shared._DeepLagoon.Speech.SpeechBubbleStyle.Default;
                     humanoid = humanoid.WithSpeechBarks(humanoid.SpeechBarks with { BubbleStyle = bubble });
                 }
+                if (!_entityManager.System<Content.Shared._DeepLagoon.DiscordLink.SharedDiscordBoostSystem>().CanCustomizeNameColor(session))
+                {
+                    var nameColor = curPrefs.Characters.TryGetValue(slot, out var savedNameColor) && savedNameColor is HumanoidCharacterProfile oldNameColor
+                        ? oldNameColor.NameColor : string.Empty;
+                    humanoid = humanoid.WithNameColor(nameColor);
+                }
                 if (_entityManager.System<Content.Server._DeepLagoon.Tattoos.TattooArtworkSystem>().IsBanned(userId))
                 {
                     var appearance = humanoid.Appearance.Clone();

@@ -466,6 +466,7 @@ namespace Content.Server.Database
         public string OocNotes { get; set; } = string.Empty;
         public string HeadshotId { get; set; } = string.Empty;
         public string BloodColor { get; set; } = string.Empty;
+        public string NameColor { get; set; } = string.Empty;
         public string TattoosJson { get; set; } = "[]";
         public string BodyFeaturesJson { get; set; } = "[]";
         public bool PlantigradeLegs { get; set; }

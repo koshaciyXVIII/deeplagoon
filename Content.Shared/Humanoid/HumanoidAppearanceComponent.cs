@@ -32,6 +32,15 @@ public sealed partial class HumanoidAppearanceComponent : Component
     [DataField, AutoNetworkedField]
     public List<Content.Shared._DeepLagoon.BodyCustomization.BodyFeature> BodyFeatures = new();
 
+    /// <summary>
+    ///     Chat name color granted from the character profile. Empty uses the random name color palette.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string NameColor = string.Empty;
+
+    // Server-side desired chat name color; only published while the current player is entitled.
+    public string RequestedNameColor = string.Empty;
+
     // Runtime appearance state; it is not part of the saved character profile.
     [DataField, AutoNetworkedField]
     public bool GenitalAroused;

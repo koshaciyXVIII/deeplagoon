@@ -91,6 +91,12 @@ namespace Content.Shared.Preferences
         private static string NormalizeBloodColor(string? value) =>
             value is { Length: 7 } && value[0] == '#' && Color.TryFromHex(value, out var color)
                 ? color.WithAlpha(1f).ToHexNoAlpha() : string.Empty;
+        /// <summary>Empty uses the random chat name color palette; a value overrides the chat name color.</summary>
+        [DataField] public string NameColor { get; set; } = string.Empty;
+        public HumanoidCharacterProfile WithNameColor(string value) => new(this) { NameColor = NormalizeNameColor(value) };
+        private static string NormalizeNameColor(string? value) =>
+            value is { Length: 7 } && value[0] == '#' && Color.TryFromHex(value, out var color)
+                ? color.WithAlpha(1f).ToHexNoAlpha() : string.Empty;
         public HumanoidCharacterProfile WithHeadshotId(string value) => new(this) { HeadshotId = value };
         public HumanoidCharacterProfile WithOocNotes(string value) => new(this) { OocNotes = value };
 
@@ -246,6 +252,7 @@ namespace Content.Shared.Preferences
             OocNotes = other.OocNotes;
             HeadshotId = other.HeadshotId;
             BloodColor = other.BloodColor;
+            NameColor = other.NameColor;
             CustomSpeciesName = other.CustomSpeciesName;
             SpeechBarks = other.SpeechBarks.Sanitize();
         }
@@ -275,6 +282,7 @@ namespace Content.Shared.Preferences
             OocNotes = other.OocNotes;
             HeadshotId = other.HeadshotId;
             BloodColor = other.BloodColor;
+            NameColor = other.NameColor;
             CustomSpeciesName = other.CustomSpeciesName;
             SpeechBarks = other.SpeechBarks.Sanitize();
         }
@@ -566,7 +574,7 @@ namespace Content.Shared.Preferences
             if (!_antagPreferences.SequenceEqual(other._antagPreferences)) return false;
             if (!_traitPreferences.SequenceEqual(other._traitPreferences)) return false;
             if (FlavorText != other.FlavorText || OocNotes != other.OocNotes || HeadshotId != other.HeadshotId) return false;
-            if (BloodColor != other.BloodColor) return false;
+            if (BloodColor != other.BloodColor || NameColor != other.NameColor) return false;
             if (!Appearance.MemberwiseEquals(other.Appearance)) return false;
 
             // Compare loadouts
@@ -675,6 +683,7 @@ namespace Content.Shared.Preferences
             OocNotes = OocNotes[..Math.Min(OocNotes.Length, MaxDescLength)];
             CustomSpeciesName = NormalizeCustomSpeciesName(CustomSpeciesName);
             BloodColor = NormalizeBloodColor(BloodColor);
+            NameColor = NormalizeNameColor(NameColor);
 
             // Frontier
             //make sure theres no funny bank stuff going on
@@ -834,6 +843,7 @@ namespace Content.Shared.Preferences
             hashCode.Add(OocNotes);
             hashCode.Add(HeadshotId);
             hashCode.Add(BloodColor);
+            hashCode.Add(NameColor);
             hashCode.Add(Species);
             hashCode.Add(CustomSpeciesName);
             hashCode.Add(Company);
